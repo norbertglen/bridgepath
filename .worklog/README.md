@@ -35,46 +35,23 @@ The first command should list the commits for that decision. The second should s
 
 | | |
 |---|---|
-| Stack you built in | |
-| Interface (API, CLI, UI, other) | |
-| Coding agent(s) and model(s) | |
-| LLM used in the agent feature | |
-| Extensions built, if any | |
+| Stack you built in | Go 1.27 (standard library HTTP and templates, SQLite via `modernc.org/sqlite`) |
+| Interface (API, CLI, UI, other) | Server-rendered web UI, plus a JSON endpoint (`GET /api/profiles/{id}`) |
+| Coding agent(s) and model(s) | Claude Code (desktop app), Claude Opus 5.5 |
+| LLM used in the agent feature | Claude Opus 5.5 (`claude-opus-5-5`) through the Anthropic Go SDK, structured outputs, effort `low` |
+| Extensions built, if any | Debate with the agent about step order, with "apply this order"; LLM failure simulator in the UI; study sessions sized to daily minutes; missed-day handling; plan-change diffs; agent call log; JSON API |
 
 ## Decisions
 
-Copy the block below once per decision.
+### D1. Choosing Go and a deliberately lightweight architecture
 
-### D1. Title of the decision
+- **When:** day 4
+- **Area:** architecture
+- **Context:** The assigned stacks were Java, Kotlin and Go, all outside my primary stack. With a days to deliver, I needed a language that would let me build a complete, maintainable service while demonstrating idiomatic engineering rather than spending the majority of the time configuring frameworks.
+- **Options considered:** Kotlin with Ktor; Java with Spring Boot; Go with the standard library.
+- **Choice:** I selected Go and committed to a standard-library-first architecture using `net/http`, `html/template`, `database/sql` and `log/slog`. I deliberately limited external dependencies to the Anthropic SDK and a pure-Go SQLite driver.
+- **Why:** I prioritised explicit control flow, a small dependency surface, fast compilation and straightforward deployment. Go offered the best balance between delivery speed and code that could be independently reviewed. The trade-off was giving up some framework conveniences and building the UI without a frontend framework.
+- **Agent's role:** I used Claude to evaluate the available language options. It recommended Go based on the delivery constraints, which aligned with my assessment. I made the final selection and directed the implementation towards the standard library. The agent also handled installing the official Go release after Homebrew proved incompatible with the macOS environment.
+- **Commits:**
+- **Looking back:**
 
-- **When:** day 1, 2, 3, 4 or 5
-- **Area:** for example architecture, data, testing, tooling, interface, agent setup
-- **Context:** what problem or question you faced
-- **Options considered:** the alternatives you weighed, at least two
-- **Choice:** what you went with
-- **Why:** the reasons, including trade-offs you accepted
-- **Agent's role:** what you asked your coding agent to do here, and where you steered, corrected or overruled it
-- **Commits:** short hashes of the commits tagged `Decision: D1`, filled in as you go
-- **Looking back:** would you decide the same way? What would you change with more time?
-
----
-
-### Example
-
-*Delete this example before you submit.*
-
-### D1. Use one shared formatter config instead of editor defaults
-
-- **When:** day 1
-- **Area:** tooling
-- **Context:** files written by the agent and by me were formatted differently, which made diffs noisy.
-- **Options considered:** rely on editor defaults; add a formatter with a config file in the repo.
-- **Choice:** a formatter with a config file, run before every commit.
-- **Why:** clean diffs make the agent's changes easier to review. Trade-off: one extra setup step.
-- **Agent's role:** I asked the agent to add the config and reformat the repo, then checked that only whitespace changed.
-- **Commits:** `a1b2c3d`, `e4f5a6b`
-- **Looking back:** same choice. I'd set it up before the first commit next time.
-
-## Anything else
-
-Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.

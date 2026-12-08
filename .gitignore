@@ -1,0 +1,15 @@
+# Binaries and local data
+/bridgepath
+/bin/
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets never belong in the repo
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
