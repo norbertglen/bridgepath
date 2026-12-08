@@ -1,0 +1,48 @@
+{{define "content"}}
+<section class="card">
+  <h1>Your learning paths</h1>
+  {{if .Profiles}}
+  <table>
+    <thead><tr><th>Profile</th><th>Goal</th><th>Updated</th></tr></thead>
+    <tbody>
+    {{range .Profiles}}
+      <tr>
+        <td><a href="/profiles/{{.ID}}">{{.Name}}</a></td>
+        <td>{{.GoalKind}}: {{.GoalRef}}</td>
+        <td>{{ago .UpdatedAt}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">No profiles yet. Create one below, or start with the demo.</p>
+  {{end}}
+  <form method="post" action="/demo"><button>Create demo profile (TypeScript developer → Go)</button></form>
+</section>
+
+<section class="card">
+  <h2>New skill profile</h2>
+  <form method="post" action="/profiles" class="grid">
+    <label>Name <input name="name" required placeholder="e.g. Alex"></label>
+    <label>Years of experience <input name="years" type="number" min="0" max="60" value="5" required></label>
+    <label>Minutes per day <input name="minutes" type="number" min="5" max="600" value="20" required></label>
+    <label class="wide">Skills you have (Name:level, 1 aware … 5 expert)
+      <textarea name="skills" rows="3" placeholder="TypeScript:4, Node.js:4, PostgreSQL:3, Docker:2"></textarea>
+    </label>
+    <label class="wide">Goal
+      <select name="goal">
+        {{range .Goals}}<option value="{{.Kind}}:{{.ID}}">{{.Kind}}: {{.Title}}</option>{{end}}
+        <option value="project">project: describe it below</option>
+      </select>
+    </label>
+    <label class="wide">Project (only for a project goal; the agent maps it to skills)
+      <textarea name="project" rows="2" placeholder="e.g. A real-time chat backend in Go with Postgres, deployed on Kubernetes"></textarea>
+    </label>
+    <div class="wide"><button class="primary">Create profile and path</button></div>
+  </form>
+  <details>
+    <summary>Skills in the graph ({{len .Skills}})</summary>
+    <p class="muted small">{{range $i, $s := .Skills}}{{if $i}}, {{end}}{{$s.Name}}{{end}}</p>
+  </details>
+</section>
+{{end}}

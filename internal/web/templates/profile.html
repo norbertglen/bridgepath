@@ -1,0 +1,218 @@
+{{define "content"}}
+{{$v := .V}}{{$p := $v.Profile}}{{$id := $p.ID}}{{$back := printf "/profiles/%d" $id}}
+<datalist id="graph-skills">{{range .Skills}}<option value="{{.Name}}">{{end}}</datalist>
+
+<section class="card head">
+  <div>
+    <h1>{{$p.Name}}</h1>
+    <p class="goal">Goal: <strong>{{$v.GoalTitle}}</strong></p>
+    <p class="muted">{{$p.YearsExperience}} years of experience · {{$p.MinutesPerDay}} minutes a day</p>
+  </div>
+  <form method="post" action="/fault" class="fault">
+    <input type="hidden" name="back" value="{{$back}}">
+    <label>Simulate LLM failure
+      <select name="fault" onchange="this.form.submit()">
+        {{range .Faults}}<option value="{{.}}" {{if eq . $v.Fault}}selected{{end}}>{{if .}}{{.}}{{else}}off{{end}}</option>{{end}}
+      </select>
+    </label>
+    <noscript><button>Set</button></noscript>
+  </form>
+</section>
+
+{{with $v.Summary}}
+<section class="card" id="progress">
+  <h2>Progress check</h2>
+  <div class="bar"><span style="width: {{.Percent}}%"></span></div>
+  <p><strong>{{.Percent}}%</strong> done · {{.DoneSteps}} of {{.TotalSteps}} steps · {{hours .RemainingHours}} left
+    {{if not .Complete}}· finish around <strong>{{date .Finish}}</strong> ({{.DaysLeft}} days at {{$p.MinutesPerDay}} min/day){{end}}</p>
+  {{if .MissedDays}}<p class="notice">You missed {{.MissedDays}} day{{if gt .MissedDays 1}}s{{end}}. Nothing to redo: the path is the same, the finish date simply moved by {{.MissedDays}} day{{if gt .MissedDays 1}}s{{end}}. Pick up today's session below.</p>{{end}}
+  {{if .Complete}}
+    <p class="notice ok">Path complete. Change the goal or add skills to keep going.</p>
+  {{else}}
+    {{with .Today}}
+    <div class="today">
+      <h3>Today · {{.Minutes}} minutes</h3>
+      <p><strong>Next: {{.Step.Title}}</strong> <span class="muted">({{.Step.Skill}} L{{.Step.Level}}, session {{.Number}} of {{.Of}})</span></p>
+      {{with .Step.FirstTask}}<p class="task">{{.}}</p>{{end}}
+      <div class="row">
+        <form method="post" action="{{$back}}/steps/{{.Step.ID}}/session"><input type="hidden" name="minutes" value="{{.Minutes}}"><button class="primary">I did {{.Minutes}} minutes</button></form>
+        <form method="post" action="{{$back}}/steps/{{.Step.ID}}/status"><input type="hidden" name="status" value="done"><button>Mark step done</button></form>
+        <form method="post" action="{{$back}}/steps/{{.Step.ID}}/status"><input type="hidden" name="status" value="skipped"><button>I already know this</button></form>
+      </div>
+    </div>
+    {{end}}
+    {{if .Upcoming}}<p class="muted">Then: {{range $i, $s := .Upcoming}}{{if $i}} → {{end}}{{$s.Title}}{{end}}</p>{{end}}
+  {{end}}
+</section>
+{{end}}
+
+{{if $v.Changes}}
+<section class="card" id="changes">
+  <h2>What changed</h2>
+  {{range $i, $c := $v.Changes}}
+  <div class="change {{if $i}}old{{end}}">
+    <p><strong>{{$c.Reason}}</strong> <span class="muted">{{ago $c.At}} · remaining {{hours $c.HoursBefore}} → {{hours $c.HoursAfter}}{{if $c.KeptDone}} · {{$c.KeptDone}} finished steps kept{{end}}</span></p>
+    {{if eq $i 0}}
+      {{with $c.Added}}<p class="small"><span class="tag add">added</span> {{join . " · "}}</p>{{end}}
+      {{with $c.Removed}}<p class="small"><span class="tag remove">removed</span> {{join . " · "}}</p>{{end}}
+      {{with $c.Moved}}<p class="small"><span class="tag move">moved up</span> {{join . " · "}}</p>{{end}}
+    {{end}}
+  </div>
+  {{end}}
+</section>
+{{end}}
+
+<section class="card" id="path">
+  <h2>Learning path <span class="muted">· {{len $v.Plan.Steps}} steps · {{hours $v.Plan.TotalHours}}</span></h2>
+  {{if not $v.Plan.Steps}}<p class="muted">No gaps: you already meet this goal.</p>{{end}}
+  <ol class="steps">
+  {{range $v.Plan.Steps}}
+    <li class="step {{.Status}}">
+      <div class="step-head">
+        <span class="title">{{.Title}}</span>
+        <span class="muted">{{.Skill}} · level {{.Level}} ({{levelName .Level}})</span>
+        <span class="tag v-{{.Verdict}}">{{verdict .Verdict}}</span>
+        {{if eq .AdviceFrom "claude"}}<span class="tag ai">agent</span>{{end}}
+        <span class="hours">{{if ne .Hours .BaseHours}}<s>{{hours .BaseHours}}</s> {{end}}{{hours .Hours}}</span>
+      </div>
+      {{with .Rationale}}<p class="small">{{.}}</p>{{end}}
+      {{with .FirstTask}}<p class="small task">First task: {{.}}</p>{{end}}
+      {{if .Minutes}}<p class="small muted">{{.Minutes}} minutes logged</p>{{end}}
+      <div class="row small">
+        <span class="status">{{.Status}}</span>
+        {{if eq .Status "todo"}}
+          <form method="post" action="{{$back}}/steps/{{.ID}}/status"><input type="hidden" name="status" value="done"><button>Done</button></form>
+          <form method="post" action="{{$back}}/steps/{{.ID}}/status"><input type="hidden" name="status" value="skipped"><button>Skip</button></form>
+        {{else}}
+          <form method="post" action="{{$back}}/steps/{{.ID}}/status"><input type="hidden" name="status" value="todo"><button>{{if eq .Status "skipped"}}Do it anyway{{else}}Undo{{end}}</button></form>
+        {{end}}
+      </div>
+    </li>
+  {{end}}
+  </ol>
+</section>
+
+<section class="card" id="agent">
+  <h2>Agent</h2>
+  <p class="muted">The agent decides what transfers from what you know (skip, fast-track or new mental model), re-orders the path, and argues with you about the order. The skill graph stays the source of truth: its answers are checked before they are used, and if the LLM fails, the graph-based planner answers instead.</p>
+  <div class="row">
+    <form method="post" action="{{$back}}/review"><button class="primary">Ask the agent to review my path</button></form>
+    {{if $v.Advice}}<form method="post" action="{{$back}}/advice/clear"><button>Back to graph-only plan</button></form>{{end}}
+  </div>
+
+  {{with $v.Advice}}
+  <div class="advice {{if eq .Source "fallback"}}fallback{{end}}">
+    <p><span class="tag {{if eq .Source "claude"}}ai{{else}}fb{{end}}">{{if eq .Source "claude"}}Claude{{else}}graph fallback{{end}}</span> {{.Summary}}</p>
+    {{with .OrderWhy}}<p class="small"><strong>Order:</strong> {{.}}</p>{{end}}
+  </div>
+  {{end}}
+  {{with $v.Plan.Notes}}<ul class="small notes">{{range .}}<li>{{.}}</li>{{end}}</ul>{{end}}
+
+  <h3>Argue about the order</h3>
+  <form method="post" action="{{$back}}/debate" class="debate">
+    <input name="message" required placeholder="e.g. Why goroutines before interfaces? I already understand async from Node.js.">
+    <button>Send</button>
+  </form>
+  {{range $v.Debates}}
+  <div class="debate-round">
+    <p class="you">You: {{.Message}}</p>
+    <p class="reply"><span class="tag {{if eq .Source "claude"}}ai{{else}}fb{{end}}">{{if eq .Source "claude"}}Claude{{else}}graph fallback{{end}}</span>
+      <span class="tag">{{.Reply.Stance}}</span> {{.Reply.Reply}}</p>
+    {{with .Reason}}<p class="small muted">{{.}}</p>{{end}}
+    {{if .Reply.ProposedOrder}}
+      <p class="small">Proposed order: {{range $i, $sid := .Reply.ProposedOrder}}{{if lt $i 6}}{{if $i}} → {{end}}{{stepTitle $v.Plan $sid}}{{end}}{{end}}{{if gt (len .Reply.ProposedOrder) 6}} …{{end}}</p>
+      {{if .Applied}}<p class="small muted">Applied.</p>{{else}}
+      <form method="post" action="{{$back}}/debates/{{.ID}}/apply"><button>Apply this order</button></form>{{end}}
+    {{end}}
+  </div>
+  {{end}}
+
+  {{if $v.AgentEvents}}
+  <details>
+    <summary>Agent call log</summary>
+    <table class="small">
+      <thead><tr><th>When</th><th>Call</th><th>Answered by</th><th>Time</th><th>Why</th></tr></thead>
+      <tbody>{{range $v.AgentEvents}}<tr><td>{{ago .At}}</td><td>{{.Op}}</td><td>{{.Source}}</td><td>{{printf "%.1fs" .Duration.Seconds}}</td><td>{{.Reason}}</td></tr>{{end}}</tbody>
+    </table>
+  </details>
+  {{end}}
+</section>
+
+<section class="card" id="gaps">
+  <h2>Gap analysis <span class="muted">· {{len $v.Gaps.Gaps}} missing, {{len $v.Gaps.Covered}} covered</span></h2>
+  <table>
+    <thead><tr><th>Skill</th><th>You</th><th>Needed</th><th>Why it's needed</th><th>Transfer</th><th>Builds on</th><th></th></tr></thead>
+    <tbody>
+    {{range $v.Gaps.Gaps}}
+      <tr>
+        <td>{{.Skill}}{{if not .InGraph}} <span class="tag">custom</span>{{end}}</td>
+        <td>{{levelName .Have}}</td>
+        <td>{{levelName .Need}} ({{.Need}})</td>
+        <td>{{.Source}}</td>
+        <td>{{with .Transfer}}{{pct .Factor}}% from {{.From}}{{else}}<span class="muted">–</span>{{end}}</td>
+        <td>{{join .Prereqs ", "}}</td>
+        <td><form method="post" action="{{$back}}/gaps"><input type="hidden" name="skill" value="{{.Skill}}"><input type="hidden" name="action" value="remove"><button class="small">Remove</button></form></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{with $v.Gaps.Covered}}<p class="small"><strong>Already covered:</strong> {{range $i, $r := .}}{{if $i}}, {{end}}{{$r.Skill}}{{end}}</p>{{end}}
+  {{with $v.Gaps.Removed}}<p class="small"><strong>Removed by you:</strong>
+    {{range .}}<form method="post" action="{{$back}}/gaps" class="inline"><input type="hidden" name="skill" value="{{.}}"><input type="hidden" name="action" value="restore"><button class="small">{{.}} ↺</button></form>{{end}}</p>{{end}}
+  <form method="post" action="{{$back}}/gaps" class="row">
+    <input type="hidden" name="action" value="add">
+    <input name="skill" list="graph-skills" required placeholder="Add a skill to the goal">
+    <select name="level"><option value="2">basic</option><option value="3" selected>working</option><option value="4">strong</option><option value="5">expert</option></select>
+    <button>Add to gaps</button>
+  </form>
+</section>
+
+<section class="card" id="profile">
+  <h2>Skill profile</h2>
+  <table>
+    <thead><tr><th>Skill</th><th>Level</th><th>Years</th><th></th></tr></thead>
+    <tbody>
+    {{range $p.Skills}}
+      <tr>
+        <td>{{.Skill}}</td>
+        <td>
+          <form method="post" action="{{$back}}/skills" class="inline">
+            <input type="hidden" name="skill" value="{{.Skill}}"><input type="hidden" name="years" value="{{.Years}}">
+            <select name="level" onchange="this.form.submit()">{{$cur := .Level}}{{range $l := levels}}<option value="{{$l}}" {{if eq $l $cur}}selected{{end}}>{{$l}} · {{levelName $l}}</option>{{end}}</select>
+          </form>
+        </td>
+        <td>{{if .Years}}{{.Years}}{{end}}</td>
+        <td><form method="post" action="{{$back}}/skills" class="inline"><input type="hidden" name="skill" value="{{.Skill}}"><input type="hidden" name="level" value="0"><button class="small">Remove</button></form></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  <form method="post" action="{{$back}}/skills" class="row">
+    <input name="skill" list="graph-skills" required placeholder="Add a skill you have">
+    <select name="level">{{range $l := levels}}<option value="{{$l}}" {{if eq $l 3}}selected{{end}}>{{$l}} · {{levelName $l}}</option>{{end}}</select>
+    <input name="years" type="number" step="0.5" min="0" placeholder="years" class="narrow">
+    <button>Add skill</button>
+  </form>
+
+  <details>
+    <summary>Change goal or settings</summary>
+    <form method="post" action="{{$back}}/goal" class="grid">
+      <label class="wide">Goal
+        <select name="goal">
+          {{range $.Goals}}<option value="{{.Kind}}:{{.ID}}" {{if eq .ID $p.Goal.TemplateID}}selected{{end}}>{{.Kind}}: {{.Title}}</option>{{end}}
+          <option value="project" {{if eq (print $p.Goal.Kind) "project"}}selected{{end}}>project: describe it below</option>
+        </select>
+      </label>
+      <label class="wide">Project <textarea name="project" rows="2">{{$p.Goal.Description}}</textarea></label>
+      <div class="wide"><button>Change goal</button> <span class="muted small">Your gap edits are reset; finished steps are kept.</span></div>
+    </form>
+    <form method="post" action="{{$back}}/settings" class="grid">
+      <label>Name <input name="name" value="{{$p.Name}}" required></label>
+      <label>Years of experience <input name="years" type="number" min="0" max="60" value="{{$p.YearsExperience}}"></label>
+      <label>Minutes per day <input name="minutes" type="number" min="5" max="600" value="{{$p.MinutesPerDay}}"></label>
+      <div class="wide"><button>Save settings</button></div>
+    </form>
+    <form method="post" action="{{$back}}/delete" onsubmit="return confirm('Delete this profile?')"><button class="danger">Delete profile</button></form>
+  </details>
+</section>
+{{end}}
