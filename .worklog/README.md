@@ -120,3 +120,15 @@ The first command should list the commits for that decision. The second should s
 - **Commits:**
 - **Looking back:**
 
+### D7. SQLite persistence and recomputation as the source of truth
+
+- **When:** day 5
+- **Area:** data architecture
+- **Context:** The application needed to retain developer profiles, existing skills, completed learning sessions, agent recommendations and the history of changes to learning plans. I also wanted a self-contained application that could be run without provisioning external infrastructure.
+- **Options considered:** JSON-file persistence; PostgreSQL running in Docker; SQLite.
+- **Choice:** I selected SQLite through `database/sql`, using the pure-Go `modernc.org/sqlite` driver. The database schema is embedded and applied at startup. Rather than persisting generated learning plans as authoritative records, the application recomputes them from the developer's profile, progress and current agent recommendations. Only changes between successive plans are persisted.
+- **Why:** This gives the application a single source of truth and avoids inconsistencies between stored plans and changing developer profiles. It also keeps setup simple: the application runs with `go run` without requiring a separate database server or C compiler. The trade-off is that the initial implementation uses embedded schema creation rather than a dedicated migration framework.
+- **Agent's role:** Claude recommended SQLite and the recomputation approach. I selected this persistence model based on the application's deployment constraints and the requirement to preserve progress independently of generated plan ordering. The agent implemented the schema and persistence layer.
+- **Commits:**
+- **Looking back:**
+
