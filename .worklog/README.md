@@ -79,3 +79,15 @@ The first command should list the commits for that decision. The second should s
 - **Commits:**
 - **Looking back:**
 
+### D4. Designing the learning experience around real daily availability
+
+- **When:** day 5
+- **Area:** product and interface architecture
+- **Context:** The brief was about producing a learning path that developers could actually follow alongside their existing responsibilities. A conventional checklist would show what needs to be learned, but would not answer what someone should do with the 20 minutes they have before a meeting, or how a missed day affects their target.
+- **Options considered:** A conventional completed/not-completed checklist; or a time-aware learning experience that breaks milestones into manageable sessions and adapts projected completion dates.
+- **Choice:** I chose a time-aware learning workflow. The Today view identifies the next learning step, calculates a session based on the developer's available daily minutes and tracks progress towards the estimated effort for that milestone. Completing the estimated effort marks the step as finished. Missed days adjust the projected completion date without resetting progress. Changes to a learning plan record added, removed and reordered steps, alongside estimated hours before and after the change.
+- **Why:** I wanted the product to move beyond generating a theoretically correct curriculum towards helping someone consistently execute it. The system should accommodate real working schedules, preserve accumulated progress and make the consequences of changing a learning goal transparent.
+- **Agent's role:** Claude helped translate these product requirements into the session-sizing, missed-day and plan-diff implementation. I retained the product direction and the requirement that the learning experience account for actual developer availability rather than simply presenting a static curriculum.
+- **Commits:**
+- **Looking back:**
+
