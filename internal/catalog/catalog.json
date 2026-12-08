@@ -1,0 +1,241 @@
+{
+  "extra_skills": ["Rust", "Elixir"],
+  "goals": [
+    {
+      "id": "go-backend",
+      "kind": "stack",
+      "title": "Go backend engineer",
+      "description": "Ship production HTTP services in Go, backed by PostgreSQL and run in containers.",
+      "requires": [
+        {"skill": "Golang", "level": 4},
+        {"skill": "REST API", "level": 3},
+        {"skill": "SQL", "level": 3},
+        {"skill": "PostgreSQL", "level": 3},
+        {"skill": "Docker", "level": 3},
+        {"skill": "Linux", "level": 2},
+        {"skill": "Git", "level": 3},
+        {"skill": "GitHub Actions", "level": 2},
+        {"skill": "Redis", "level": 2},
+        {"skill": "Microservices", "level": 2},
+        {"skill": "Kubernetes", "level": 2}
+      ]
+    },
+    {
+      "id": "kotlin-backend",
+      "kind": "stack",
+      "title": "Kotlin backend engineer",
+      "description": "Build JVM services in idiomatic Kotlin with Spring Boot.",
+      "requires": [
+        {"skill": "Kotlin", "level": 4},
+        {"skill": "Java", "level": 2},
+        {"skill": "Spring Boot", "level": 3},
+        {"skill": "REST API", "level": 3},
+        {"skill": "SQL", "level": 3},
+        {"skill": "PostgreSQL", "level": 3},
+        {"skill": "Docker", "level": 3},
+        {"skill": "Git", "level": 3},
+        {"skill": "Automation Testing", "level": 2}
+      ]
+    },
+    {
+      "id": "java-backend",
+      "kind": "stack",
+      "title": "Java backend engineer",
+      "description": "Build and operate Spring Boot microservices on the JVM.",
+      "requires": [
+        {"skill": "Java", "level": 4},
+        {"skill": "Spring Boot", "level": 4},
+        {"skill": "SQL", "level": 3},
+        {"skill": "PostgreSQL", "level": 3},
+        {"skill": "REST API", "level": 3},
+        {"skill": "Microservices", "level": 3},
+        {"skill": "Docker", "level": 3},
+        {"skill": "RabbitMQ", "level": 2},
+        {"skill": "Kubernetes", "level": 2},
+        {"skill": "Git", "level": 3}
+      ]
+    },
+    {
+      "id": "rust-systems",
+      "kind": "stack",
+      "title": "Rust systems developer",
+      "description": "Write safe, fast systems code and CLI tools in Rust.",
+      "requires": [
+        {"skill": "Rust", "level": 4},
+        {"skill": "Linux", "level": 3},
+        {"skill": "Bash", "level": 2},
+        {"skill": "Git", "level": 3},
+        {"skill": "Docker", "level": 2},
+        {"skill": "REST API", "level": 2}
+      ]
+    },
+    {
+      "id": "frontend-react",
+      "kind": "role",
+      "title": "Frontend engineer (React)",
+      "description": "Build accessible, tested web apps with React and Next.js.",
+      "requires": [
+        {"skill": "JavaScript", "level": 4},
+        {"skill": "TypeScript", "level": 3},
+        {"skill": "HTML", "level": 3},
+        {"skill": "CSS", "level": 3},
+        {"skill": "React.js", "level": 4},
+        {"skill": "Next.js", "level": 3},
+        {"skill": "Tailwind", "level": 2},
+        {"skill": "Jest", "level": 2},
+        {"skill": "Playwright", "level": 2},
+        {"skill": "Git", "level": 3}
+      ]
+    },
+    {
+      "id": "ai-engineer",
+      "kind": "role",
+      "title": "AI engineer",
+      "description": "Build LLM-backed features: prompting, retrieval and serving them behind an API.",
+      "requires": [
+        {"skill": "Python", "level": 4},
+        {"skill": "Prompt Engineering", "level": 3},
+        {"skill": "AI Engineering", "level": 3},
+        {"skill": "RAG", "level": 3},
+        {"skill": "LangChain", "level": 2},
+        {"skill": "OpenAI API", "level": 2},
+        {"skill": "FastAPI", "level": 3},
+        {"skill": "PostgreSQL", "level": 2},
+        {"skill": "Docker", "level": 2},
+        {"skill": "Git", "level": 3}
+      ]
+    },
+    {
+      "id": "devops-engineer",
+      "kind": "role",
+      "title": "DevOps engineer",
+      "description": "Automate infrastructure, delivery pipelines and observability.",
+      "requires": [
+        {"skill": "Linux", "level": 4},
+        {"skill": "Bash", "level": 3},
+        {"skill": "Docker", "level": 4},
+        {"skill": "Kubernetes", "level": 3},
+        {"skill": "Terraform", "level": 3},
+        {"skill": "AWS", "level": 3},
+        {"skill": "GitHub Actions", "level": 3},
+        {"skill": "Grafana", "level": 2},
+        {"skill": "DevOps", "level": 3},
+        {"skill": "Git", "level": 3}
+      ]
+    }
+  ],
+  "skills": {
+    "Golang": {
+      "hours": 60,
+      "milestones": {
+        "1": {"title": "Go syntax, types, slices, maps and modules"},
+        "2": {"title": "Structs, methods, implicit interfaces and errors as values"},
+        "3": {"title": "Goroutines, channels, context and net/http", "new_model": true},
+        "4": {"title": "Production Go: table tests, profiling, generics and project layout"}
+      }
+    },
+    "Rust": {
+      "hours": 90,
+      "milestones": {
+        "1": {"title": "Syntax, cargo, enums and pattern matching"},
+        "2": {"title": "Ownership, borrowing and lifetimes", "new_model": true},
+        "3": {"title": "Traits, generics and error handling with Result"},
+        "4": {"title": "Async Rust, unsafe boundaries and performance work"}
+      }
+    },
+    "Kotlin": {
+      "hours": 50,
+      "milestones": {
+        "1": {"title": "Syntax, null safety and data classes"},
+        "2": {"title": "Collections, lambdas and extension functions"},
+        "3": {"title": "Coroutines and structured concurrency", "new_model": true},
+        "4": {"title": "Idiomatic Kotlin APIs, DSLs and testing"}
+      }
+    },
+    "Java": {
+      "hours": 60,
+      "milestones": {
+        "1": {"title": "Syntax, classes and the JDK toolchain"},
+        "2": {"title": "Collections, generics and exceptions"},
+        "3": {"title": "Streams, concurrency and Gradle/Maven builds"},
+        "4": {"title": "Modern Java: records, virtual threads and JVM tuning"}
+      }
+    },
+    "Spring Boot": {"hours": 40, "prereqs": ["Java"]},
+    "Kubernetes": {
+      "hours": 50,
+      "prereqs": ["Docker", "Linux"],
+      "milestones": {
+        "1": {"title": "Pods, deployments and services"},
+        "2": {"title": "Config, secrets, probes and storage"},
+        "3": {"title": "Helm, autoscaling and rollouts"},
+        "4": {"title": "Operating clusters: networking, observability and security"}
+      }
+    },
+    "Docker": {"hours": 20, "prereqs": ["Linux"]},
+    "PostgreSQL": {"hours": 30, "prereqs": ["SQL"]},
+    "Microservices": {"hours": 40, "prereqs": ["REST API", "Docker"]},
+    "GitHub Actions": {"hours": 10, "prereqs": ["Git"]},
+    "Redis": {"hours": 12},
+    "REST API": {"hours": 15},
+    "SQL": {"hours": 25},
+    "Git": {"hours": 10},
+    "Linux": {"hours": 25},
+    "Bash": {"hours": 15, "prereqs": ["Linux"]},
+    "Terraform": {"hours": 30},
+    "AWS": {"hours": 50},
+    "Grafana": {"hours": 12},
+    "DevOps": {"hours": 30, "prereqs": ["Git", "Linux"]},
+    "JavaScript": {"hours": 50},
+    "TypeScript": {"hours": 30, "prereqs": ["JavaScript"]},
+    "React.js": {"hours": 40, "prereqs": ["JavaScript", "HTML", "CSS"]},
+    "Next.js": {"hours": 30, "prereqs": ["React.js"]},
+    "HTML": {"hours": 10},
+    "CSS": {"hours": 20},
+    "Tailwind": {"hours": 10, "prereqs": ["CSS"]},
+    "Jest": {"hours": 10, "prereqs": ["JavaScript"]},
+    "Playwright": {"hours": 15, "prereqs": ["JavaScript"]},
+    "Python": {"hours": 50},
+    "Prompt Engineering": {"hours": 15},
+    "AI Engineering": {"hours": 40, "prereqs": ["Python", "Prompt Engineering"]},
+    "RAG": {"hours": 25, "prereqs": ["AI Engineering"]},
+    "LangChain": {"hours": 15, "prereqs": ["Python"]},
+    "OpenAI API": {"hours": 8},
+    "FastAPI": {"hours": 20, "prereqs": ["Python", "REST API"]},
+    "RabbitMQ": {"hours": 15},
+    "Automation Testing": {"hours": 20}
+  },
+  "transfers": [
+    {"from": "TypeScript", "to": "Golang", "factor": 0.35, "note": "Static types, modules and tooling carry over; TypeScript's structural typing mirrors Go's implicit interfaces."},
+    {"from": "Node.js", "to": "Golang", "factor": 0.2, "note": "HTTP servers, JSON and async I/O carry over; goroutines replace the event loop."},
+    {"from": "Java", "to": "Golang", "factor": 0.3, "note": "Static typing and backend patterns carry over; Go drops classes and exceptions."},
+    {"from": "C#", "to": "Golang", "factor": 0.3, "note": "Static typing and backend patterns carry over."},
+    {"from": "Python", "to": "Golang", "factor": 0.2, "note": "Simple syntax and batteries-included stdlib feel familiar."},
+    {"from": "Java", "to": "Kotlin", "factor": 0.5, "note": "Same JVM, libraries and build tools; Kotlin adds null safety and concise syntax."},
+    {"from": "C#", "to": "Kotlin", "factor": 0.35, "note": "Properties, lambdas and async/await map closely."},
+    {"from": "TypeScript", "to": "Kotlin", "factor": 0.3, "note": "Null safety, type inference and lambdas feel familiar."},
+    {"from": "Kotlin", "to": "Java", "factor": 0.45, "note": "Same JVM and ecosystem."},
+    {"from": "C#", "to": "Java", "factor": 0.5, "note": "Near-identical object model and tooling concepts."},
+    {"from": "TypeScript", "to": "Java", "factor": 0.25, "note": "Classes, interfaces and generics carry over."},
+    {"from": "Nest.js", "to": "Spring Boot", "factor": 0.4, "note": "Decorators, dependency injection and modules map closely to Spring annotations."},
+    {"from": "C++", "to": "Rust", "factor": 0.35, "note": "Memory layout, RAII and zero-cost abstractions carry over."},
+    {"from": "Golang", "to": "Rust", "factor": 0.15, "note": "Compiled toolchain and explicit errors carry over; ownership is new."},
+    {"from": "TypeScript", "to": "Rust", "factor": 0.1, "note": "Union types resemble Rust enums."},
+    {"from": "MySQL", "to": "PostgreSQL", "factor": 0.6, "note": "Same relational model and SQL; learn Postgres types, indexes and JSONB."},
+    {"from": "MSSQL", "to": "PostgreSQL", "factor": 0.5, "note": "Same relational model; dialect differences only."},
+    {"from": "Oracle", "to": "PostgreSQL", "factor": 0.5, "note": "Same relational model; dialect differences only."},
+    {"from": "SQLite", "to": "PostgreSQL", "factor": 0.4, "note": "SQL carries over; concurrency and server operations are new."},
+    {"from": "Express.js", "to": "REST API", "factor": 0.6, "note": "Routing, middleware and HTTP semantics carry over."},
+    {"from": "Flask", "to": "FastAPI", "factor": 0.5, "note": "Python web routing carries over; type-driven validation is new."},
+    {"from": "Django", "to": "FastAPI", "factor": 0.4, "note": "Python web development carries over."},
+    {"from": "Vue.js", "to": "React.js", "factor": 0.4, "note": "Components, props and reactivity carry over."},
+    {"from": "Angular", "to": "React.js", "factor": 0.3, "note": "Component thinking carries over; hooks are new."},
+    {"from": "Cypress", "to": "Playwright", "factor": 0.5, "note": "End-to-end testing concepts carry over."},
+    {"from": "Jest", "to": "Automation Testing", "factor": 0.3, "note": "Test design carries over."},
+    {"from": "GitLab", "to": "GitHub Actions", "factor": 0.5, "note": "CI pipeline concepts carry over."},
+    {"from": "Jenkins", "to": "GitHub Actions", "factor": 0.4, "note": "CI pipeline concepts carry over."},
+    {"from": "Azure", "to": "AWS", "factor": 0.4, "note": "Cloud building blocks map one-to-one."},
+    {"from": "Google Cloud", "to": "AWS", "factor": 0.4, "note": "Cloud building blocks map one-to-one."},
+    {"from": "Bash", "to": "Linux", "factor": 0.3, "note": "Shell fluency covers much of day-to-day Linux."}
+  ]
+}

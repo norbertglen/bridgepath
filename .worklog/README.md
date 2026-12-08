@@ -55,3 +55,15 @@ The first command should list the commits for that decision. The second should s
 - **Commits:**
 - **Looking back:**
 
+### D2. Making skill transfer the foundation of the learning engine
+
+- **When:** day 4
+- **Area:** data and domain architecture
+- **Context:** The existing `skills.json` graph represented hierarchical relationships through "is a kind of" links, but these were not necessarily learning prerequisites. It also lacked effort estimates, proficiency levels and some important technologies, including Rust and Elixir. Using it directly would produce misleading learning paths.
+- **Options considered:** Treat graph relationships as prerequisites; allow the LLM to invent learning requirements; or introduce a curated domain catalog while preserving the original graph as the source of truth.
+- **Choice:** I chose a hybrid domain model: retain the existing skill graph as the authoritative source for skill relationships, and introduce an embedded `catalog.json` for learning-specific information. The catalog defines goal templates, prerequisites, estimated hours to working proficiency, milestone descriptions and transferable knowledge between skills. It is validated against the original graph at startup.
+- **Why:** I wanted the product to distinguish between knowing related technologies and actually having the prerequisites to learn a new one. Skill transfer became a core differentiator: existing knowledge should reduce the effort required to acquire related skills, without incorrectly treating every hierarchical relationship as a prerequisite. Keeping this deterministic also makes the learning engine testable and prevents the LLM from inventing domain requirements. The trade-off is that the seven curated goal templates have better coverage than arbitrary skills.
+- **Agent's role:** I explored the skill-transfer concept through earlier brainstorming with another assistant. Claude helped analyse the limitations of the existing graph and translate the domain model into a catalog structure. It implemented the catalog and its startup validation against the constraints of the architecture I selected.
+- **Commits:**
+- **Looking back:**
+
