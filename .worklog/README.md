@@ -91,3 +91,32 @@ The first command should list the commits for that decision. The second should s
 - **Commits:**
 - **Looking back:**
 
+### D5. Keeping the LLM advisory, with deterministic execution and recovery
+
+- **When:** day 4
+- **Area:** AI architecture and reliability
+- **Context:** The AI component needed to provide genuine value beyond a conversational interface. At the same time, I did not want the application's core functionality to depend on an external LLM being available or returning valid output.
+- **Options considered:** A chat interface alongside a conventional learning plan; an LLM responsible for generating the entire plan; or an LLM that advises a deterministic planning engine through validated structured outputs.
+- **Choice:** I selected the third approach. The agent has three responsibilities:
+  1. Review a proposed learning path and recommend skipping, fast-tracking or changing the learning approach for individual steps, including effort adjustments and practical first tasks.
+  2. Interpret a developer's free-text project goal and map it to relevant skills.
+  3. Collaborate with the developer to evaluate and debate alternative learning-path orderings.
+
+  Every LLM operation runs through `agent.Guarded`, with deadlines, structured-output validation and a deterministic `agent.Heuristic` fallback. Invalid skill IDs are discarded, effort factors are bounded, skipping is restricted to foundation levels, and the planner repairs recommendations that violate prerequisites.
+- **Why:** I deliberately separated probabilistic reasoning from deterministic execution. The LLM contributes context, interpretation and recommendations; the planning engine remains responsible for correctness and consistency. This means the application remains usable when the API fails, and an LLM response cannot arbitrarily corrupt a developer's progress or learning sequence. The trade-off is that the agent operates within defined boundaries rather than having unrestricted control over the plan.
+- **Agent's role:** Claude implemented the Anthropic SDK integration, structured-output handling, typed errors and validation plumbing. It also built tests against a fake Messages API covering successful responses, malformed JSON, truncation, refusals and HTTP 500 errors. I retained the architectural boundary between the AI advisor and the deterministic planning engine.
+- **Commits:**
+- **Looking back:**
+
+### D6. Making AI failure behaviour demonstrable, not theoretical
+
+- **When:** day 5
+- **Area:** reliability and testing
+- **Context:** A resilient AI integration should demonstrate what happens when the underlying model is unavailable, returns malformed data or exceeds its deadline. Merely describing fallback behaviour would not be sufficient for a meaningful demonstration.
+- **Options considered:** An environment-variable-only failure switch; or a runtime-configurable failure simulator integrated into the advisor architecture.
+- **Choice:** I chose a decorator-based approach. `agent.Faulty` wraps the Claude advisor and allows the application to simulate timeouts, HTTP 503 responses and malformed JSON. A UI control on each profile makes these scenarios accessible during the demonstration. The same decorator is reusable in automated tests.
+- **Why:** I wanted to demonstrate the actual reliability mechanisms rather than show a disconnected mock error screen. The simulator exercises the same guard and fallback path used in normal operation. The trade-off is that the control is intended for demonstration and would need to be restricted behind an administrative or testing flag in production.
+- **Agent's role:** Claude suggested the decorator implementation and built the failure scenarios. I selected the approach because it aligned with the system's reliability requirements and made the fallback architecture observable.
+- **Commits:**
+- **Looking back:**
+
