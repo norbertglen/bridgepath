@@ -1,75 +1,77 @@
-# Go beyond your stack  
+# Bridgepath
 
-**Build learning paths in an unfamiliar stack**
+**Learn less. Transfer more. Build sooner.**
 
-This repo contains the info to get you started with this challenge and submit your solution.
+Bridgepath takes a developer's current skills and a goal (a role, a project or a new stack) and returns a personal learning path they can work through 20 minutes at a time. Its edge is **skill transfer**: it works out what you already know from another stack, what you can fast-track or skip, and what is a genuinely new mental model.
 
-Questions go to the [#hackathon-2026](https://proxify.slack.com/archives/C0CM2646JDD) channel in the network Slack.
+- **Stack:** Go 1.27 (standard library `net/http` + `html/template`, SQLite via the pure-Go `modernc.org/sqlite` driver)
+- **Interface:** server-rendered web UI, plus a JSON endpoint
+- **Agent:** Claude (`claude-opus-5-5`) through the official Anthropic Go SDK, with structured outputs and a deterministic fallback
 
-## Your distance and stacks
+The challenge brief is in [docs/CHALLENGE.md](docs/CHALLENGE.md), and the decision log is in [.worklog/README.md](.worklog/README.md).
 
-Your distance (close, medium, or far) and available stacks are on your dashboard in the Proxify Hackathons app. Pick one stack for your solution and start building with it.
+## Run it locally
 
-## In this repo
+You need Go 1.27 or newer.
 
-- **`README.md`**: the one you and your agents are reading now.
-- **`skills.json`:** the skill graph, a simplified version of Proxify's skill taxonomy.
-- **`.worklog/README.md`:** the work log template.
-- **`STACK_TIERS.md`:** the stack tiers table, showing the stacks in each distance for every home stack.
+```bash
+go run ./cmd/bridgepath
+```
 
-Clone this repo, then copy these files into your own new repository and build there. You can't push to this one. Your first commit in your own repository comes after kick-off.
+Then open <http://127.0.0.1:8080> and click **Create demo profile**.
 
-## What you need
+The agent uses Claude when credentials are available: `ANTHROPIC_API_KEY`, or a profile saved by `ant auth login`. Without credentials, or with `BRIDGEPATH_LLM=off`, everything still works and the graph-based fallback answers instead. Never commit a key; `.env` files are git-ignored.
 
-You need git and a coding agent signed in with your own account.
+```bash
+export ANTHROPIC_API_KEY=...   # optional
+go run ./cmd/bridgepath -addr 127.0.0.1:8080 -db bridgepath.db
+```
 
-**Never keep a secret.** No keys, tokens or `.env` values in your repo, your logs or the data your service stores.
+| Flag | Environment variable | Default |
+|---|---|---|
+| `-addr` | `BRIDGEPATH_ADDR` | `127.0.0.1:8080` |
+| `-db` | `BRIDGEPATH_DB` | `bridgepath.db` |
+| `-skills` | `BRIDGEPATH_SKILLS` | `skills.json` |
+| `-model` | `BRIDGEPATH_MODEL` | `claude-opus-5-5` |
+| `-llm-timeout` | `BRIDGEPATH_LLM_TIMEOUT` | `60s` |
+| | `BRIDGEPATH_LLM=off` | LLM on |
 
-## The five core capabilities of your solution
+Run the tests:
 
-All five core capabilities must be shown working on screen in your demo.
+```bash
+go test -race ./...
+```
 
-| Capability | It must |
-|---|---|
-| Skill profile | Store skills, levels, experience and goal (a role, a project or a new stack) of users. |
-| Gap analysis | List the skills missing for the goal, starting from the skill graph. Additional skills can be added or removed. |
-| Learning path | Show the path to achieve the missing skills. |
-| Progress check | Tell when a step is done, what comes next, and what happens if the path changes. |
-| Agent feature | Show how the use of LLM/agent changes the experience. |
+## The five core capabilities
 
-Judges score every entry the same way. Your video must show the five core capabilities working. Then we score how idiomatic your code is in the stack you built in, and how well your agent feature works, including when an LLM call fails.
+| Capability | Where | How it works |
+|---|---|---|
+| **Skill profile** | Skill profile section | Skills with a level from 1 (aware) to 5 (expert) and years of use, overall experience, daily study minutes, and a goal: a role or stack template, or a free-text project. Stored in SQLite. |
+| **Gap analysis** | Gap analysis section | The goal's required skills minus what you have, using `skills.json`. Knowing a child skill counts towards its parent (PostgreSQL 4 implies SQL 3). You can remove required skills or add any skill, including ones not in the graph (like Rust). |
+| **Learning path** | Learning path section | One step per level of each missing skill, with an hour estimate, ordered so prerequisites come first and core goal skills advance fastest. Transfer credit from skills you know lowers the estimates, except for "new mental model" steps such as goroutines. |
+| **Progress check** | Progress check and "What changed" | Shows what's done, the next step, today's session sized to your daily minutes, and the finish date. Logged sessions complete a step once its estimate is covered. A missed day only moves the finish date. Every change to the profile, gaps or order is recorded as a diff (added, removed and moved steps, hours before and after), and finished steps are kept by stable step ids. |
+| **Agent feature** | Agent section | Claude reviews the path step by step (skip, fast-track or new mental model, with an hours factor and a first task that fits your daily minutes), re-orders it, maps free-text project goals to skills, and **argues with you about the order**. If it proposes a new order, you can apply it. |
 
-## Extensions
+## How the agent is kept honest
 
-Done with the five core capabilities? Go further with features of your own, and show each one in your video. Extensions don't add points, but if two shortlisted entries are tied, the one with more extensions wins.
+- **The skill graph is the source of truth.** The deterministic planner builds the path; the agent only adjusts it through validated advice. Unknown step ids are dropped, hours factors are clamped per verdict, only foundation levels can be skipped, and an order that breaks a prerequisite is repaired, with a note explaining why.
+- **Every call has a deterministic fallback.** `agent.Guarded` runs each call with a deadline, validates the answer, and falls back to `agent.Heuristic` on any failure: timeout, API error, rate limit, bad credentials, refusal, truncated output, malformed JSON, or an answer that doesn't match the path. The UI says which one answered and why, and an agent call log keeps the history.
+- **Failures can be simulated on demand.** The "Simulate LLM failure" switch at the top of a profile makes the next calls time out, error or return malformed JSON, so the fallback can be shown live.
 
-## Interface and running it
+## Layout
 
-- Any interface works: API, command line or UI.
-- Your README explains how to run it locally.
+```
+cmd/bridgepath      main: flags, wiring, graceful shutdown
+internal/skillgraph skills.json loading and lookups
+internal/catalog    curated goals, prerequisites, estimates, milestones, transfers (embedded JSON)
+internal/profile    the skill profile model
+internal/planner    gap analysis, path building, progress summary, plan diffs (pure, deterministic)
+internal/agent      Advisor interface, Claude client, heuristic fallback, validation, fault injection
+internal/store      SQLite persistence
+internal/app        use cases: load, change, rebuild, record what changed
+internal/web        HTTP handlers, templates, JSON API
+```
 
-## Submission checklist
+## JSON API
 
-| Item | What we need |
-|---|---|
-| Repository | A link to your code in your own public repository. |
-| README | Names the stack you built in and explains how to run the service locally. |
-| Stack | The stack you built in, entered in the submission form. |
-| Demo video | Up to 3 minutes, screen recording only. All five core capabilities running on screen. Host it anywhere (YouTube, Vimeo, Loom) and send the link. |
-| Decision log | Your main decisions and why you made them. Use the template, keep it under 200 lines, and be kind to the humans that will read it. |
-| Agent files | Your agent configuration as it lives in your repo (for example AGENTS.md, hooks, plugins, a `.claude` folder), plus any session logs your tool keeps. There's no set format. Remove paths, emails and account IDs from your logs before you submit. |
-| Git history | Keep it as it is: don't squash, rebase or force-push. |
-
-If your tool keeps no session logs, you can still submit your solution. The downside is that your agentic engineering practice will not be reviewed.
-
-## Where to submit
-
-Submit using the challenge page in the Proxify Hackathons app, **before Wed 9 Dec, 09:00 CET**. Results come on Mon 14 Dec, 12:00 CET.
-
-## Rules reminder
-
-- Solo.
-- No client code or client data in your repo, your video or your examples.
-- Your first commit comes after kick-off. Public templates, generators, libraries, plugins, and skills are fine; your own earlier code isn't, unless it's a public plugin or skill you wrote that other people already use.
-- Build in one of the stacks that was assigned based on your distance tier. Solutions built in a different stack are discarded.
-- Deadline: Wed 9 Dec, 09:00 CET.
+`GET /api/profiles/{id}` returns the full view for a profile: profile, gaps, path, progress summary, changes, agent advice and agent events.

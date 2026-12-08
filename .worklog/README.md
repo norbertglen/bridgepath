@@ -132,3 +132,8 @@ The first command should list the commits for that decision. The second should s
 - **Commits:**
 - **Looking back:**
 
+## Anything else
+
+- The Claude path was tested against a fake Messages API, not the live API, because no credentials were available while building. The live call uses the same request the tests check.
+- The catalog has curated data for the seven goal templates. Other skills get default estimates and generic milestone titles.
+- Next: an LLM coach that re-plans around a target date; editing the catalog in the UI; login and multiple users.
