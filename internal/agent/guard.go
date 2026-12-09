@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -128,6 +129,8 @@ func Describe(err error) string {
 		return "The LLM returned something that was not valid JSON, so the graph-based planner answered."
 	case errors.Is(err, ErrUnusable):
 		return "The LLM's answer did not match your path, so the graph-based planner answered."
+	case isNoCredentials(err):
+		return "No Claude credentials found (set ANTHROPIC_API_KEY in the environment or .env, or run `ant auth login`), so the graph-based planner answered."
 	case errors.As(err, &apiErr):
 		switch {
 		case apiErr.StatusCode == 401 || apiErr.StatusCode == 403:
@@ -144,6 +147,12 @@ func Describe(err error) string {
 	default:
 		return "The LLM call failed (" + err.Error() + "), so the graph-based planner answered."
 	}
+}
+
+// isNoCredentials reports whether the SDK found no credentials. The SDK's
+// sentinel for this lives in an internal package, so match its message.
+func isNoCredentials(err error) bool {
+	return strings.Contains(err.Error(), "no Anthropic credentials found")
 }
 
 // Fault is a failure mode the Faulty advisor can simulate.

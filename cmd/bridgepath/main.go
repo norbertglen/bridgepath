@@ -5,7 +5,8 @@
 //	bridgepath [-addr :8080] [-db bridgepath.db] [-skills skills.json]
 //
 // The agent uses Claude when credentials are available (ANTHROPIC_API_KEY,
-// or a profile saved by `ant auth login`). Set BRIDGEPATH_LLM=off to run
+// in the environment or in a local .env file, or a profile saved by
+// `ant auth login`). Set BRIDGEPATH_LLM=off to run
 // without an LLM; every agent feature then uses the graph-based fallback.
 package main
 
@@ -37,6 +38,12 @@ func main() {
 }
 
 func run() error {
+	// Read .env before the flags, so its values can set flag defaults too.
+	fromDotEnv, err := loadDotEnv(".env")
+	if err != nil {
+		return fmt.Errorf("read .env: %w", err)
+	}
+
 	addr := flag.String("addr", envOr("BRIDGEPATH_ADDR", "127.0.0.1:8080"), "listen address")
 	dbPath := flag.String("db", envOr("BRIDGEPATH_DB", "bridgepath.db"), "SQLite database file")
 	skillsPath := flag.String("skills", envOr("BRIDGEPATH_SKILLS", "skills.json"), "skill graph file")
@@ -45,6 +52,10 @@ func run() error {
 	flag.Parse()
 
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+
+	if len(fromDotEnv) > 0 {
+		log.Info("loaded .env", "variables", fromDotEnv)
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

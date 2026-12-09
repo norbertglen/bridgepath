@@ -20,10 +20,10 @@ go run ./cmd/bridgepath
 
 Then open <http://127.0.0.1:8080> and click **Create demo profile**.
 
-The agent uses Claude when credentials are available: `ANTHROPIC_API_KEY`, or a profile saved by `ant auth login`. Without credentials, or with `BRIDGEPATH_LLM=off`, everything still works and the graph-based fallback answers instead. Never commit a key; `.env` files are git-ignored.
+The agent uses Claude when credentials are available: `ANTHROPIC_API_KEY` in the environment or in a local `.env` file (git-ignored; shell variables win), or a profile saved by `ant auth login`. Without credentials, or with `BRIDGEPATH_LLM=off`, everything still works and the graph-based fallback answers instead. Never commit a key; `.env` files are git-ignored.
 
 ```bash
-export ANTHROPIC_API_KEY=...   # optional
+echo 'ANTHROPIC_API_KEY=...' > .env   # optional, or export it in your shell
 go run ./cmd/bridgepath -addr 127.0.0.1:8080 -db bridgepath.db
 ```
 
